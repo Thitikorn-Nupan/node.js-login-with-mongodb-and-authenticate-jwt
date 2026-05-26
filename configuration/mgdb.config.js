@@ -1,13 +1,14 @@
 import mongoose from "mongoose"
 import logging from "../log/logging.js";
+import dotenv from "dotenv";
+import path from "path";
 
+dotenv.config({path: path.resolve('env/.env'),debug:true});
 const config = async () => {
     try {
         // good way. It'll log message if connected
-        mongoose.connect('mongodb://127.0.0.1:27017/authentication', {
-            useNewUrlParser: true,
-            useUnifiedTopology: true
-        })
+        logging.debug("process.env.mongodb_url = "+process.env.mongodb_url)
+        mongoose.connect(process.env.mongodb_url, {useNewUrlParser: true, useUnifiedTopology: true})
             .then(() => {
                 logging.info('connected mongo database')
             })
@@ -15,15 +16,9 @@ const config = async () => {
                 logging.debug('failed to connect cause is ' + err.toString())
                 throw err
             });
-
     } catch (e) {
-
         logging.debug(e.toString())
         process.exit()
-
     }
 }
-
-/*await config()*/
-
 export default config()
